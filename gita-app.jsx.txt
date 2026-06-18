@@ -1,0 +1,409 @@
+import { useState, useEffect, useRef } from "react";
+
+// ─── DATA: 18 CHAPTERS ──────────────────────────────────────────────────────
+
+const CHAPTERS = [
+  { num: 1, nameHi: "अर्जुन विषाद योग", nameEn: "Arjuna's Dilemma", versesCount: 47, themeHi: "अर्जुन का मोह और शोक", themeEn: "Arjuna's grief and confusion on the battlefield" },
+  { num: 2, nameHi: "सांख्य योग", nameEn: "Yoga of Knowledge", versesCount: 72, themeHi: "आत्मा की अमरता और कर्तव्य", themeEn: "The immortality of the soul and the call to duty" },
+  { num: 3, nameHi: "कर्म योग", nameEn: "Yoga of Action", versesCount: 43, themeHi: "निःस्वार्थ कर्म का मार्ग", themeEn: "The path of selfless action" },
+  { num: 4, nameHi: "ज्ञान कर्म संन्यास योग", nameEn: "Yoga of Knowledge & Action", versesCount: 42, themeHi: "ज्ञान और कर्म का समन्वय", themeEn: "Divine knowledge and the renunciation of action" },
+  { num: 5, nameHi: "कर्म संन्यास योग", nameEn: "Yoga of Renunciation", versesCount: 29, themeHi: "त्याग और कर्मयोग की एकता", themeEn: "True renunciation through action" },
+  { num: 6, nameHi: "ध्यान योग", nameEn: "Yoga of Meditation", versesCount: 47, themeHi: "ध्यान और आत्म-नियंत्रण", themeEn: "The practice of meditation and self-control" },
+  { num: 7, nameHi: "ज्ञान विज्ञान योग", nameEn: "Yoga of Knowledge & Wisdom", versesCount: 30, themeHi: "ईश्वर का सर्वव्यापी स्वरूप", themeEn: "Knowledge of the Absolute" },
+  { num: 8, nameHi: "अक्षर ब्रह्म योग", nameEn: "Yoga of the Imperishable", versesCount: 28, themeHi: "अविनाशी ब्रह्म की प्राप्ति", themeEn: "Attaining the eternal Brahman" },
+  { num: 9, nameHi: "राज विद्या योग", nameEn: "Yoga of Royal Knowledge", versesCount: 34, themeHi: "सबसे गुप्त ज्ञान", themeEn: "The most confidential knowledge" },
+  { num: 10, nameHi: "विभूति योग", nameEn: "Yoga of Divine Glories", versesCount: 42, themeHi: "ईश्वर की विभूतियाँ", themeEn: "The infinite glories of the Divine" },
+  { num: 11, nameHi: "विश्वरूप दर्शन योग", nameEn: "Yoga of the Universal Form", versesCount: 55, themeHi: "विराट रूप का दर्शन", themeEn: "Vision of the cosmic form" },
+  { num: 12, nameHi: "भक्ति योग", nameEn: "Yoga of Devotion", versesCount: 20, themeHi: "भक्ति का सर्वोच्च मार्ग", themeEn: "The supreme path of devotion" },
+  { num: 13, nameHi: "क्षेत्र क्षेत्रज्ञ विभाग योग", nameEn: "Yoga of the Field & Knower", versesCount: 35, themeHi: "शरीर और आत्मा का भेद", themeEn: "Distinction between the body and the soul" },
+  { num: 14, nameHi: "गुणत्रय विभाग योग", nameEn: "Yoga of the Three Gunas", versesCount: 27, themeHi: "त्रिगुण: सत्व, रज, तम", themeEn: "The three modes of material nature" },
+  { num: 15, nameHi: "पुरुषोत्तम योग", nameEn: "Yoga of the Supreme Self", versesCount: 20, themeHi: "परम पुरुष की प्राप्ति", themeEn: "Attaining the Supreme Person" },
+  { num: 16, nameHi: "दैवासुर सम्पद् विभाग योग", nameEn: "Yoga of Divine & Demonic Natures", versesCount: 24, themeHi: "दैवी और आसुरी स्वभाव", themeEn: "Divine and demoniac qualities" },
+  { num: 17, nameHi: "श्रद्धात्रय विभाग योग", nameEn: "Yoga of the Threefold Faith", versesCount: 28, themeHi: "तीन प्रकार की श्रद्धा", themeEn: "The three divisions of faith" },
+  { num: 18, nameHi: "मोक्ष संन्यास योग", nameEn: "Yoga of Liberation", versesCount: 78, themeHi: "अंतिम उपदेश और मोक्ष", themeEn: "The final teaching and liberation" },
+];
+
+// Sample verses with full detail (a representative set per chapter — first verse fully detailed, rest as structured placeholders the app can expand)
+const SAMPLE_VERSES = {
+  1: [
+    { v: 1, sanskrit: "धृतराष्ट्र उवाच।\nधर्मक्षेत्रे कुरुक्षेत्रे समवेता युयुत्सवः।\nमामकाः पाण्डवाश्चैव किमकुर्वत सञ्जय।।", transliteration: "dhṛtarāṣṭra uvāca dharma-kṣetre kuru-kṣetre samavetā yuyutsavaḥ māmakāḥ pāṇḍavāś caiva kim akurvata sañjaya", hi: "धृतराष्ट्र ने कहा - हे संजय, धर्मभूमि कुरुक्षेत्र में युद्ध की इच्छा से इकट्ठे हुए मेरे और पाण्डु के पुत्रों ने क्या किया?", en: "Dhritarashtra said: O Sanjaya, what did my sons and the sons of Pandu do, having gathered eager for battle on the field of Kurukshetra, the field of dharma?", explanationHi: "गीता की शुरुआत धृतराष्ट्र के एक सवाल से होती है। वह अंधे राजा हैं और युद्ध के मैदान से दूर बैठे संजय से पूछ रहे हैं कि क्या हो रहा है। यह श्लोक हमें बताता है कि कुरुक्षेत्र को 'धर्मक्षेत्र' यानी धर्म की भूमि कहा गया है — यानी यह युद्ध सिर्फ राज्य के लिए नहीं, धर्म की रक्षा के लिए है।", explanationEn: "The Gita opens with King Dhritarashtra's question to Sanjaya. Blind and far from the battlefield, he asks what is happening. Calling Kurukshetra a 'dharma-kshetra' (field of righteousness) sets the tone — this war is framed as a moral struggle, not merely a political one." },
+  ],
+  2: [
+    { v: 47, sanskrit: "कर्मण्येवाधिकारस्ते मा फलेषु कदाचन।\nमा कर्मफलहेतुर्भूर्मा ते सङ्गोस्त्वकर्मणि।।", transliteration: "karmaṇy evādhikāras te mā phaleṣu kadācana mā karma-phala-hetur bhūr mā te saṅgo 'stv akarmaṇi", hi: "तुम्हारा अधिकार केवल कर्म करने में है, उसके फल में कभी नहीं। इसलिए कर्मफल को अपना उद्देश्य मत बनाओ, और कर्म न करने में भी आसक्त मत हो।", en: "You have a right to perform your prescribed duty, but you are not entitled to the fruits of action. Never consider yourself the cause of the results, nor be attached to inaction.", explanationHi: "यह गीता का सबसे प्रसिद्ध श्लोक है। श्रीकृष्ण कहते हैं कि हमें अपना काम पूरी ईमानदारी से करना चाहिए, लेकिन परिणाम की चिंता या लालच में नहीं फंसना चाहिए। यही 'निष्काम कर्म' का सिद्धांत है — फल की इच्छा छोड़कर कर्तव्य निभाना।", explanationEn: "This is the most quoted verse of the Gita. Krishna teaches 'Nishkama Karma' — performing one's duty with full dedication while releasing attachment to results. Action is in our control; outcomes are not." },
+  ],
+  3: [{ v: 1, sanskrit: "अर्जुन उवाच।\nज्यायसी चेत्कर्मणस्ते मता बुद्धिर्जनार्दन।\nतत्किं कर्मणि घोरे मां नियोजयसि केशव।।", transliteration: "arjuna uvāca jyāyasī cet karmaṇas te matā buddhir janārdana tat kiṁ karmaṇi ghore māṁ niyojayasi keśava", hi: "अर्जुन ने कहा - हे जनार्दन, यदि आप बुद्धि (ज्ञान) को कर्म से श्रेष्ठ मानते हैं, तो फिर मुझे इस भयानक युद्ध रूपी कर्म में क्यों लगा रहे हैं?", en: "Arjuna said: O Janardana, if you consider knowledge superior to action, why do you urge me to engage in this terrible warfare?", explanationHi: "अर्जुन भ्रमित हैं — पहले अध्याय में ज्ञान की बात हुई, अब कर्म की बात हो रही है। यह प्रश्न तीसरे अध्याय 'कर्म योग' की शुरुआत करता है।", explanationEn: "Arjuna's confusion between knowledge and action sets up Krishna's teaching on Karma Yoga — the path of selfless action." }],
+};
+
+const DAILY_QUOTES = [
+  { hi: "जो हुआ वह अच्छा हुआ, जो हो रहा है वह अच्छा हो रहा है, जो होगा वह भी अच्छा ही होगा।", en: "Whatever happened, happened for good. Whatever is happening, is happening for good. Whatever will happen, will also be good." },
+  { hi: "तुम्हारा अधिकार केवल कर्म करने में है, फल में नहीं।", en: "You have the right to action, not to the fruits of action." },
+  { hi: "आत्मा न जन्म लेती है, न मरती है।", en: "The soul is neither born, nor does it ever die." },
+  { hi: "मन को नियंत्रित करने वाला व्यक्ति ही सच्चा योगी है।", en: "One who has control over the mind is a true yogi." },
+  { hi: "क्रोध से मोह उत्पन्न होता है, और मोह से बुद्धि का नाश होता है।", en: "From anger comes delusion, and from delusion, the destruction of intellect." },
+  { hi: "जो समभाव से सुख-दुःख को देखता है, वही ज्ञानी है।", en: "One who sees pleasure and pain equally is truly wise." },
+  { hi: "श्रद्धावान् लभते ज्ञानम् — श्रद्धा रखने वाला ही ज्ञान पाता है।", en: "The one with faith attains knowledge." },
+];
+
+// ─── ICONS ──────────────────────────────────────────────────────────────────
+
+const Icon = ({ d, size = 20, fill = "none", sw = 1.8 }) => (
+  <svg width={size} height={size} viewBox="0 0 24 24" fill={fill} stroke="currentColor" strokeWidth={sw} strokeLinecap="round" strokeLinejoin="round">
+    <path d={d} />
+  </svg>
+);
+const HomeIcon = () => <Icon d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z M9 22V12h6v10" />;
+const BookIcon = () => <Icon d="M4 19.5A2.5 2.5 0 016.5 17H20 M4 4.5A2.5 2.5 0 016.5 2H20v20H6.5A2.5 2.5 0 014 19.5v-15z" />;
+const SearchIcon = () => <Icon d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0" />;
+const StarIcon = ({ filled }) => <Icon d="M12 2l2.9 6.6 7.1.6-5.4 4.7 1.7 7-6.3-3.8L5.7 21l1.7-7L2 9.2l7.1-.6L12 2z" fill={filled ? "#D4922A" : "none"} />;
+const PlayIcon = () => <Icon d="M5 3l14 9-14 9V3z" fill="currentColor" sw={0} />;
+const PauseIcon = () => <Icon d="M6 4h4v16H6zM14 4h4v16h-4z" fill="currentColor" sw={0} />;
+const ChevronLeft = () => <Icon d="M15 18l-6-6 6-6" />;
+const ChevronRight = () => <Icon d="M9 18l6-6-6-6" />;
+const GlobeIcon = () => <Icon d="M12 22a10 10 0 100-20 10 10 0 000 20zM2 12h20M12 2a15 15 0 014 10 15 15 0 01-4 10 15 15 0 01-4-10 15 15 0 014-10z" />;
+const ShareIcon = () => <Icon d="M4 12v8a2 2 0 002 2h12a2 2 0 002-2v-8 M16 6l-4-4-4 4 M12 2v13" />;
+const OmIcon = ({ size = 32, color = "#D4922A" }) => (
+  <svg width={size} height={size} viewBox="0 0 100 100" fill="none">
+    <text x="50" y="68" fontSize="64" textAnchor="middle" fill={color} fontFamily="serif">ॐ</text>
+  </svg>
+);
+
+// ─── SHARED ─────────────────────────────────────────────────────────────────
+
+const COLORS = {
+  bg: "#FBF6EC",
+  bgDeep: "#F4ECD8",
+  card: "#FFFFFF",
+  saffron: "#D4922A",
+  saffronDeep: "#B8721E",
+  maroon: "#7A2E2E",
+  text: "#3A2E1F",
+  textSoft: "#8A7960",
+  border: "rgba(122,46,46,0.12)",
+};
+
+function T({ hi, en, lang }) {
+  return lang === "en" ? en : hi;
+}
+
+// ─── HOME ───────────────────────────────────────────────────────────────────
+
+function Home({ lang, onOpenChapter, favorites, dailyIdx }) {
+  const daily = DAILY_QUOTES[dailyIdx];
+  return (
+    <div style={{ padding: "20px 18px 90px" }}>
+      {/* Daily Shlok Card */}
+      <div style={{
+        background: `linear-gradient(135deg, ${COLORS.saffron}, ${COLORS.saffronDeep})`,
+        borderRadius: "20px", padding: "22px 20px", color: "#fff", position: "relative", overflow: "hidden", marginBottom: "22px",
+      }}>
+        <div style={{ position: "absolute", right: "-10px", top: "-10px", opacity: 0.15 }}><OmIcon size={110} color="#fff" /></div>
+        <div style={{ fontSize: "11px", fontWeight: 700, letterSpacing: "0.1em", opacity: 0.85, marginBottom: "10px" }}>
+          <T hi="आज का श्लोक" en="TODAY'S VERSE" lang={lang} />
+        </div>
+        <div style={{ fontSize: lang === "hi" ? "17px" : "15.5px", lineHeight: 1.6, fontWeight: 600, marginBottom: "8px", position: "relative", zIndex: 1 }}>
+          "{lang === "hi" ? daily.hi : daily.en}"
+        </div>
+        <div style={{ fontSize: "12px", opacity: 0.8 }}>— श्रीमद्भगवद्गीता</div>
+      </div>
+
+      {/* Quick actions */}
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "12px", marginBottom: "26px" }}>
+        {[
+          { hi: "सभी अध्याय", en: "All Chapters", icon: "📖" },
+          { hi: "प्रिय श्लोक", en: "Favorites", icon: "⭐", badge: favorites.size },
+        ].map((item, i) => (
+          <div key={i} style={{ background: COLORS.card, borderRadius: "14px", padding: "16px", border: `1px solid ${COLORS.border}`, display: "flex", flexDirection: "column", gap: "8px" }}>
+            <span style={{ fontSize: "22px" }}>{item.icon}</span>
+            <span style={{ fontSize: "13px", fontWeight: 700, color: COLORS.text }}><T {...item} lang={lang} /></span>
+            {item.badge !== undefined && <span style={{ fontSize: "11px", color: COLORS.saffron }}>{item.badge} {lang === "hi" ? "सहेजे गए" : "saved"}</span>}
+          </div>
+        ))}
+      </div>
+
+      {/* Chapters preview */}
+      <div style={{ fontSize: "15px", fontWeight: 800, color: COLORS.maroon, marginBottom: "14px", display: "flex", alignItems: "center", gap: "8px" }}>
+        <OmIcon size={20} /> <T hi="18 अध्याय" en="18 Chapters" lang={lang} />
+      </div>
+      <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
+        {CHAPTERS.map(ch => (
+          <div key={ch.num} onClick={() => onOpenChapter(ch.num)} style={{
+            background: COLORS.card, borderRadius: "14px", padding: "14px 16px", border: `1px solid ${COLORS.border}`,
+            display: "flex", alignItems: "center", gap: "14px", cursor: "pointer",
+          }}>
+            <div style={{
+              width: "40px", height: "40px", borderRadius: "10px", background: COLORS.bgDeep,
+              display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 800, color: COLORS.saffronDeep, flexShrink: 0, fontSize: "15px",
+            }}>{ch.num}</div>
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <div style={{ fontSize: "14px", fontWeight: 700, color: COLORS.text, marginBottom: "2px" }}><T hi={ch.nameHi} en={ch.nameEn} lang={lang} /></div>
+              <div style={{ fontSize: "12px", color: COLORS.textSoft }}><T hi={ch.themeHi} en={ch.themeEn} lang={lang} /></div>
+            </div>
+            <div style={{ fontSize: "11px", color: COLORS.saffron, fontWeight: 600, flexShrink: 0 }}>{ch.versesCount} <T hi="श्लोक" en="verses" lang={lang} /></div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+// ─── CHAPTER VIEW ───────────────────────────────────────────────────────────
+
+function ChapterView({ chapterNum, lang, onBack, favorites, toggleFavorite, playingId, onTogglePlay }) {
+  const ch = CHAPTERS.find(c => c.num === chapterNum);
+  const verses = SAMPLE_VERSES[chapterNum] || [];
+
+  return (
+    <div style={{ padding: "0 0 90px" }}>
+      <div style={{
+        background: `linear-gradient(135deg, ${COLORS.maroon}, #5A2020)`, padding: "20px 18px 24px",
+        color: "#fff", borderBottomLeftRadius: "24px", borderBottomRightRadius: "24px", marginBottom: "20px",
+      }}>
+        <button onClick={onBack} style={{ background: "rgba(255,255,255,0.15)", border: "none", borderRadius: "10px", padding: "6px 10px", color: "#fff", display: "flex", alignItems: "center", gap: "4px", cursor: "pointer", marginBottom: "16px", fontSize: "12px" }}>
+          <ChevronLeft /> <T hi="वापस" en="Back" lang={lang} />
+        </button>
+        <div style={{ fontSize: "12px", opacity: 0.75, fontWeight: 600, letterSpacing: "0.08em", marginBottom: "4px" }}>
+          <T hi={`अध्याय ${ch.num}`} en={`CHAPTER ${ch.num}`} lang={lang} />
+        </div>
+        <div style={{ fontSize: "22px", fontWeight: 800, marginBottom: "8px" }}><T hi={ch.nameHi} en={ch.nameEn} lang={lang} /></div>
+        <div style={{ fontSize: "13px", opacity: 0.85, lineHeight: 1.5 }}><T hi={ch.themeHi} en={ch.themeEn} lang={lang} /></div>
+      </div>
+
+      <div style={{ padding: "0 18px", display: "flex", flexDirection: "column", gap: "16px" }}>
+        {verses.length === 0 && (
+          <div style={{ textAlign: "center", color: COLORS.textSoft, padding: "40px 0", fontSize: "13px" }}>
+            <T hi="यह श्लोक जल्द ही जोड़े जाएंगे 🙏" en="Full verses for this chapter coming soon 🙏" lang={lang} />
+          </div>
+        )}
+        {verses.map(verse => {
+          const id = `${chapterNum}-${verse.v}`;
+          const isFav = favorites.has(id);
+          const isPlaying = playingId === id;
+          return (
+            <div key={verse.v} style={{ background: COLORS.card, borderRadius: "16px", padding: "18px", border: `1px solid ${COLORS.border}` }}>
+              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "12px" }}>
+                <div style={{ fontSize: "11px", fontWeight: 700, color: COLORS.saffron, letterSpacing: "0.05em" }}>
+                  <T hi={`श्लोक ${verse.v}`} en={`VERSE ${verse.v}`} lang={lang} />
+                </div>
+                <div style={{ display: "flex", gap: "10px" }}>
+                  <button onClick={() => onTogglePlay(id)} style={{ background: "none", border: "none", color: COLORS.saffronDeep, cursor: "pointer" }}>
+                    {isPlaying ? <PauseIcon /> : <PlayIcon />}
+                  </button>
+                  <button onClick={() => toggleFavorite(id)} style={{ background: "none", border: "none", cursor: "pointer", color: COLORS.saffron }}>
+                    <StarIcon filled={isFav} />
+                  </button>
+                  <button style={{ background: "none", border: "none", cursor: "pointer", color: COLORS.textSoft }}><ShareIcon /></button>
+                </div>
+              </div>
+
+              <div style={{ fontFamily: "serif", fontSize: "16px", lineHeight: 1.9, color: COLORS.maroon, whiteSpace: "pre-line", marginBottom: "10px", fontWeight: 600 }}>
+                {verse.sanskrit}
+              </div>
+
+              {isPlaying && (
+                <div style={{ fontSize: "11.5px", color: COLORS.textSoft, fontStyle: "italic", marginBottom: "10px", background: COLORS.bgDeep, padding: "8px 10px", borderRadius: "8px" }}>
+                  🔊 {verse.transliteration}
+                </div>
+              )}
+
+              <div style={{ height: "1px", background: COLORS.border, margin: "12px 0" }} />
+
+              <div style={{ fontSize: "14px", lineHeight: 1.7, color: COLORS.text, marginBottom: "12px" }}>
+                <T hi={verse.hi} en={verse.en} lang={lang} />
+              </div>
+
+              <div style={{ background: COLORS.bgDeep, borderRadius: "10px", padding: "12px 14px" }}>
+                <div style={{ fontSize: "10.5px", fontWeight: 700, color: COLORS.saffronDeep, marginBottom: "6px", letterSpacing: "0.05em" }}>
+                  <T hi="भावार्थ" en="EXPLANATION" lang={lang} />
+                </div>
+                <div style={{ fontSize: "13px", lineHeight: 1.65, color: COLORS.textSoft }}>
+                  <T hi={verse.explanationHi} en={verse.explanationEn} lang={lang} />
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+// ─── FAVORITES VIEW ─────────────────────────────────────────────────────────
+
+function FavoritesView({ lang, favorites, toggleFavorite }) {
+  const favList = [];
+  Object.entries(SAMPLE_VERSES).forEach(([chNum, verses]) => {
+    verses.forEach(v => {
+      const id = `${chNum}-${v.v}`;
+      if (favorites.has(id)) favList.push({ ...v, chNum });
+    });
+  });
+
+  return (
+    <div style={{ padding: "20px 18px 90px" }}>
+      <div style={{ fontSize: "19px", fontWeight: 800, color: COLORS.maroon, marginBottom: "16px" }}>
+        ⭐ <T hi="प्रिय श्लोक" en="Favorite Verses" lang={lang} />
+      </div>
+      {favList.length === 0 ? (
+        <div style={{ textAlign: "center", color: COLORS.textSoft, padding: "60px 20px", fontSize: "13.5px", lineHeight: 1.6 }}>
+          <div style={{ fontSize: "40px", marginBottom: "12px" }}>📿</div>
+          <T hi="अभी कोई श्लोक सहेजा नहीं गया। किसी श्लोक पर ⭐ दबाएं।" en="No verses saved yet. Tap ⭐ on any verse to save it here." lang={lang} />
+        </div>
+      ) : (
+        <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
+          {favList.map(v => (
+            <div key={`${v.chNum}-${v.v}`} style={{ background: COLORS.card, borderRadius: "14px", padding: "14px 16px", border: `1px solid ${COLORS.border}` }}>
+              <div style={{ fontSize: "11px", color: COLORS.saffron, fontWeight: 700, marginBottom: "6px" }}>
+                <T hi={`अध्याय ${v.chNum} · श्लोक ${v.v}`} en={`Chapter ${v.chNum} · Verse ${v.v}`} lang={lang} />
+              </div>
+              <div style={{ fontSize: "13.5px", color: COLORS.text, lineHeight: 1.6 }}><T hi={v.hi} en={v.en} lang={lang} /></div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ─── SEARCH VIEW ────────────────────────────────────────────────────────────
+
+function SearchView({ lang, query, setQuery, onOpenChapter }) {
+  const results = CHAPTERS.filter(ch =>
+    ch.nameHi.includes(query) || ch.nameEn.toLowerCase().includes(query.toLowerCase()) ||
+    ch.themeHi.includes(query) || ch.themeEn.toLowerCase().includes(query.toLowerCase())
+  );
+
+  return (
+    <div style={{ padding: "20px 18px 90px" }}>
+      <div style={{ display: "flex", alignItems: "center", gap: "10px", background: COLORS.card, border: `1px solid ${COLORS.border}`, borderRadius: "14px", padding: "12px 14px", marginBottom: "20px" }}>
+        <span style={{ color: COLORS.textSoft }}><SearchIcon /></span>
+        <input
+          value={query}
+          onChange={e => setQuery(e.target.value)}
+          placeholder={lang === "hi" ? "अध्याय या विषय खोजें…" : "Search chapter or theme…"}
+          style={{ flex: 1, border: "none", outline: "none", fontSize: "14px", background: "none", color: COLORS.text }}
+          autoFocus
+        />
+      </div>
+      {query && (
+        <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
+          {results.length === 0 ? (
+            <div style={{ textAlign: "center", color: COLORS.textSoft, padding: "30px 0", fontSize: "13px" }}>
+              <T hi="कुछ नहीं मिला" en="No results found" lang={lang} />
+            </div>
+          ) : results.map(ch => (
+            <div key={ch.num} onClick={() => onOpenChapter(ch.num)} style={{ background: COLORS.card, borderRadius: "12px", padding: "14px", border: `1px solid ${COLORS.border}`, cursor: "pointer" }}>
+              <div style={{ fontSize: "13.5px", fontWeight: 700, color: COLORS.text }}><T hi={ch.nameHi} en={ch.nameEn} lang={lang} /></div>
+              <div style={{ fontSize: "12px", color: COLORS.textSoft, marginTop: "3px" }}><T hi={ch.themeHi} en={ch.themeEn} lang={lang} /></div>
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ─── MAIN APP ────────────────────────────────────────────────────────────────
+
+export default function GitaApp() {
+  const [lang, setLang] = useState("hi");
+  const [tab, setTab] = useState("home");
+  const [activeChapter, setActiveChapter] = useState(null);
+  const [favorites, setFavorites] = useState(new Set());
+  const [searchQuery, setSearchQuery] = useState("");
+  const [playingId, setPlayingId] = useState(null);
+  const [dailyIdx] = useState(() => Math.floor(Math.random() * DAILY_QUOTES.length));
+
+  const toggleFavorite = (id) => {
+    setFavorites(prev => {
+      const next = new Set(prev);
+      next.has(id) ? next.delete(id) : next.add(id);
+      return next;
+    });
+  };
+
+  const togglePlay = (id) => setPlayingId(prev => (prev === id ? null : id));
+  const openChapter = (num) => { setActiveChapter(num); setTab("chapter"); };
+
+  const NAV = [
+    { id: "home", hi: "होम", en: "Home", Icon: HomeIcon },
+    { id: "chapters", hi: "अध्याय", en: "Chapters", Icon: BookIcon },
+    { id: "search", hi: "खोजें", en: "Search", Icon: SearchIcon },
+    { id: "favorites", hi: "प्रिय", en: "Saved", Icon: StarIcon },
+  ];
+
+  return (
+    <div style={{ minHeight: "100vh", background: COLORS.bg, fontFamily: "'Noto Sans', system-ui, sans-serif", color: COLORS.text, display: "flex", flexDirection: "column" }}>
+      {/* Header */}
+      <header style={{
+        position: "sticky", top: 0, zIndex: 50, background: COLORS.bg,
+        borderBottom: `1px solid ${COLORS.border}`, padding: "14px 18px",
+        display: "flex", alignItems: "center", justifyContent: "space-between",
+      }}>
+        <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+          <OmIcon size={26} />
+          <span style={{ fontSize: "16px", fontWeight: 800, color: COLORS.maroon, letterSpacing: "-0.01em" }}>
+            <T hi="भगवद् गीता" en="Bhagavad Gita" lang={lang} />
+          </span>
+        </div>
+        <button
+          onClick={() => setLang(lang === "hi" ? "en" : "hi")}
+          style={{
+            display: "flex", alignItems: "center", gap: "6px", background: COLORS.saffron,
+            border: "none", borderRadius: "20px", padding: "7px 14px", color: "#fff",
+            fontSize: "12px", fontWeight: 700, cursor: "pointer",
+          }}
+        >
+          <GlobeIcon size={14} /> {lang === "hi" ? "हिंदी" : "EN"}
+        </button>
+      </header>
+
+      {/* Body */}
+      <div style={{ flex: 1, overflowY: "auto" }}>
+        {tab === "home" && <Home lang={lang} onOpenChapter={openChapter} favorites={favorites} dailyIdx={dailyIdx} />}
+        {tab === "chapters" && (
+          <div style={{ padding: "20px 18px 90px" }}>
+            <div style={{ fontSize: "19px", fontWeight: 800, color: COLORS.maroon, marginBottom: "16px" }}>
+              <T hi="सभी 18 अध्याय" en="All 18 Chapters" lang={lang} />
+            </div>
+            <div style={{ display: "flex", flexDirection: "column", gap: "10px" }}>
+              {CHAPTERS.map(ch => (
+                <div key={ch.num} onClick={() => openChapter(ch.num)} style={{ background: COLORS.card, borderRadius: "14px", padding: "14px 16px", border: `1px solid ${COLORS.border}`, display: "flex", alignItems: "center", gap: "14px", cursor: "pointer" }}>
+                  <div style={{ width: "40px", height: "40px", borderRadius: "10px", background: COLORS.bgDeep, display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 800, color: COLORS.saffronDeep, flexShrink: 0 }}>{ch.num}</div>
+                  <div style={{ flex: 1, minWidth: 0 }}>
+                    <div style={{ fontSize: "14px", fontWeight: 700 }}><T hi={ch.nameHi} en={ch.nameEn} lang={lang} /></div>
+                    <div style={{ fontSize: "12px", color: COLORS.textSoft }}><T hi={ch.themeHi} en={ch.themeEn} lang={lang} /></div>
+                  </div>
+                  <ChevronRight />
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+        {tab === "chapter" && activeChapter && (
+          <ChapterView chapterNum={activeChapter} lang={lang} onBack={() => setTab("chapters")} favorites={favorites} toggleFavorite={toggleFavorite} playingId={playingId} onTogglePlay={togglePlay} />
+        )}
+        {tab === "search" && <SearchView lang={lang} query={searchQuery} setQuery={setSearchQuery} onOpenChapter={openChapter} />}
+        {tab === "favorites" && <FavoritesView lang={lang} favorites={favorites} toggleFavorite={toggleFavorite} />}
+      </div>
+
+      {/* Bottom nav */}
+      <nav style={{
+        position: "fixed", bottom: 0, left: 0, right: 0, background: COLORS.card,
+        borderTop: `1px solid ${COLORS.border}`, display: "flex", padding: "8px 6px 10px",
+        boxShadow: "0 -4px 16px rgba(0,0,0,0.04)",
+      }}>
+        {NAV.map(({ id, hi, en, Icon: I }) => (
+          <button key={id} onClick={() => setTab(id)} style={{
+            flex: 1, background: "none", border: "none", display: "flex", flexDirection: "column",
+            alignItems: "center", gap: "3px", cursor: "pointer",
+            color: tab === id || (id === "chapters" && tab === "chapter") ? COLORS.saffronDeep : COLORS.textSoft,
+            fontWeight: tab === id ? 700 : 500,
+          }}>
+            <I filled={false} />
+            <span style={{ fontSize: "10.5px" }}><T hi={hi} en={en} lang={lang} /></span>
+          </button>
+        ))}
+      </nav>
+    </div>
+  );
+}
